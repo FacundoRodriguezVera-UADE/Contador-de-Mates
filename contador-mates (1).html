@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧉 Mate Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #2d5016;
+    --verde-med: #4a7c2f;
+    --verde-claro: #7ab648;
+    --crema: #f5edd8;
+    --crema-osc: #e8d9b8;
+    --marron: #3d2b1a;
+    --marron-med: #5c3d22;
+    --rojo: #c0392b;
+    --rojo-claro: #e74c3c;
+    --amarillo: #f39c12;
+    --blanco: #fdfaf4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--marron);
+    background-image: 
+      radial-gradient(ellipse at 20% 20%, rgba(74,124,47,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(122,182,72,0.1) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--crema);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px 60px;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .emoji-title {
+    font-size: 3.5rem;
+    display: block;
+    margin-bottom: 4px;
+    animation: spin 0.8s ease 0.3s both;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(-15deg) scale(0.5); opacity: 0; }
+    to { transform: rotate(0deg) scale(1); opacity: 1; }
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    letter-spacing: 4px;
+    color: var(--crema);
+    line-height: 1;
+    text-shadow: 3px 3px 0 var(--verde), 6px 6px 0 rgba(0,0,0,0.3);
+  }
+
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--crema-osc);
+    opacity: 0.7;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* FECHA */
+  .fecha-badge {
+    background: var(--verde);
+    border: 2px solid var(--verde-claro);
+    border-radius: 30px;
+    padding: 8px 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--crema);
+    margin-bottom: 36px;
+    animation: fadeDown 0.6s 0.1s ease both;
+  }
+
+  /* ACCION DEL DIA */
+  .accion-card {
+    background: linear-gradient(135deg, var(--marron-med), var(--marron));
+    border: 2px solid rgba(122,182,72,0.3);
+    border-radius: 20px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+    animation: fadeUp 0.6s 0.2s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .accion-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, rgba(122,182,72,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .accion-label {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    color: var(--verde-claro);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .accion-pregunta {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--crema);
+    margin-bottom: 24px;
+    line-height: 1.3;
+  }
+
+  .ya-registrado {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px;
+    background: rgba(122,182,72,0.1);
+    border: 1px solid rgba(122,182,72,0.3);
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .ya-registrado .check-icon { font-size: 2rem; }
+  .ya-registrado p { font-size: 0.9rem; color: var(--crema-osc); }
+  .ya-registrado strong { color: var(--verde-claro); }
+
+  .botones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .btn {
+    padding: 18px 12px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.1);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .btn:hover::after { opacity: 1; }
+  .btn:active { transform: scale(0.96); }
+
+  .btn .btn-emoji { font-size: 2.2rem; line-height: 1; }
+  .btn .btn-texto { font-size: 1rem; }
+
+  .btn-si {
+    background: linear-gradient(135deg, var(--verde-med), var(--verde));
+    color: var(--crema);
+    box-shadow: 0 4px 15px rgba(74,124,47,0.4), 0 2px 0 rgba(0,0,0,0.3);
+  }
+
+  .btn-no {
+    background: linear-gradient(135deg, var(--rojo-claro), var(--rojo));
+    color: var(--crema);
+    box-shadow: 0 4px 15px rgba(192,57,43,0.4), 0 2px 0 rgba(0,0,0,0.3);
+  }
+
+  /* CONTADORES */
+  .contadores {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .contador-card {
+    border-radius: 16px;
+    padding: 22px 18px;
+    text-align: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contador-card::before {
+    content: '';
+    position: absolute;
+    bottom: -20px;
+    right: -20px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    opacity: 0.1;
+    background: white;
+  }
+
+  .card-si {
+    background: linear-gradient(135deg, var(--verde-med) 0%, var(--verde) 100%);
+    border: 1px solid rgba(122,182,72,0.4);
+  }
+
+  .card-no {
+    background: linear-gradient(135deg, var(--rojo-claro) 0%, var(--rojo) 100%);
+    border: 1px solid rgba(231,76,60,0.4);
+  }
+
+  .contador-emoji { font-size: 1.8rem; display: block; margin-bottom: 4px; }
+
+  .contador-numero {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3.5rem;
+    line-height: 1;
+    color: white;
+    display: block;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+  }
+
+  .contador-numero.pop {
+    animation: pop 0.3s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .contador-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.8);
+    margin-top: 4px;
+  }
+
+  .porcentaje {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.6);
+    font-weight: 500;
+  }
+
+  /* GRAFICO */
+  .grafico-card {
+    background: linear-gradient(135deg, var(--marron-med), var(--marron));
+    border: 2px solid rgba(122,182,72,0.2);
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 480px;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .grafico-titulo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 3px;
+    color: var(--verde-claro);
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  /* PIE CHART */
+  .pie-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .pie-svg-container {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    flex-shrink: 0;
+  }
+
+  .pie-svg-container svg {
+    transform: rotate(-90deg);
+    transition: all 0.5s ease;
+  }
+
+  .pie-center-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pie-total {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    line-height: 1;
+    color: var(--crema);
+  }
+
+  .pie-total-label {
+    font-size: 0.65rem;
+    color: var(--crema-osc);
+    opacity: 0.6;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .leyenda {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .leyenda-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .leyenda-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .leyenda-info { display: flex; flex-direction: column; gap: 1px; }
+  .leyenda-nombre { font-size: 0.85rem; font-weight: 600; color: var(--crema); }
+  .leyenda-val { font-size: 0.75rem; color: var(--crema-osc); opacity: 0.7; }
+
+  /* HISTORIAL */
+  .historial-card {
+    background: linear-gradient(135deg, var(--marron-med), var(--marron));
+    border: 2px solid rgba(122,182,72,0.2);
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 480px;
+    animation: fadeUp 0.6s 0.5s ease both;
+  }
+
+  .historial-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .historial-titulo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 3px;
+    color: var(--verde-claro);
+    text-transform: uppercase;
+  }
+
+  .btn-limpiar {
+    background: none;
+    border: 1px solid rgba(192,57,43,0.4);
+    color: rgba(231,76,60,0.7);
+    border-radius: 8px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-limpiar:hover {
+    border-color: var(--rojo);
+    color: var(--rojo-claro);
+    background: rgba(192,57,43,0.1);
+  }
+
+  .historial-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .historial-lista::-webkit-scrollbar { width: 4px; }
+  .historial-lista::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); border-radius: 2px; }
+  .historial-lista::-webkit-scrollbar-thumb { background: var(--verde); border-radius: 2px; }
+
+  .historial-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    transition: transform 0.15s;
+  }
+
+  .historial-item:hover { transform: translateX(3px); }
+
+  .historial-item.trajo {
+    background: rgba(74,124,47,0.2);
+    border-left: 3px solid var(--verde-claro);
+  }
+
+  .historial-item.no-trajo {
+    background: rgba(192,57,43,0.2);
+    border-left: 3px solid var(--rojo-claro);
+  }
+
+  .item-fecha { color: var(--crema-osc); opacity: 0.7; font-size: 0.8rem; }
+  .item-estado { font-weight: 600; }
+  .trajo .item-estado { color: var(--verde-claro); }
+  .no-trajo .item-estado { color: var(--rojo-claro); }
+
+  .empty-state {
+    text-align: center;
+    padding: 24px;
+    color: var(--crema-osc);
+    opacity: 0.4;
+    font-size: 0.9rem;
+  }
+
+  .empty-state .es-icon { font-size: 2.5rem; display: block; margin-bottom: 8px; }
+
+  /* ANIMACIONES GLOBALES */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--verde);
+    color: var(--crema);
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.rojo { background: var(--rojo); }
+
+  /* MODAL CONFIRMACION */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--marron-med);
+    border: 2px solid rgba(122,182,72,0.3);
+    border-radius: 20px;
+    padding: 32px 28px;
+    max-width: 340px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    animation: fadeDown 0.3s ease both;
+  }
+
+  .modal h3 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    color: var(--crema);
+    margin-bottom: 8px;
+  }
+
+  .modal p { color: var(--crema-osc); opacity: 0.7; margin-bottom: 24px; font-size: 0.9rem; }
+
+  .modal-btns { display: flex; gap: 12px; justify-content: center; }
+
+  .modal-btn {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .modal-btn:active { transform: scale(0.96); }
+
+  .modal-btn-cancel {
+    background: rgba(255,255,255,0.08);
+    color: var(--crema-osc);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .modal-btn-cancel:hover { background: rgba(255,255,255,0.14); }
+
+  .modal-btn-confirm {
+    background: var(--rojo);
+    color: white;
+  }
+
+  .modal-btn-confirm:hover { background: var(--rojo-claro); }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="emoji-title">🧉</span>
+  <h1>Mate Tracker</h1>
+  <p class="subtitle">Registro diario de mates</p>
+</header>
+
+<div class="fecha-badge" id="fechaBadge">Cargando...</div>
+
+<!-- ACCION DEL DIA -->
+<div class="accion-card">
+  <div class="accion-label">📅 Hoy</div>
+  <p class="accion-pregunta" id="pregunta">¿Trajiste el mate hoy?</p>
+
+  <div class="botones" id="botonesAccion">
+    <button class="btn btn-si" onclick="registrar(true)">
+      <span class="btn-emoji">🧉</span>
+      <span class="btn-texto">SÍ TRAJE</span>
+    </button>
+    <button class="btn btn-no" onclick="registrar(false)">
+      <span class="btn-emoji">😔</span>
+      <span class="btn-texto">NO TRAJE</span>
+    </button>
+  </div>
+
+  <div class="ya-registrado" id="yaRegistrado">
+    <span class="check-icon">✅</span>
+    <p>Ya registraste el día de hoy</p>
+    <strong id="estadoHoy"></strong>
+  </div>
+</div>
+
+<!-- CONTADORES -->
+<div class="contadores">
+  <div class="contador-card card-si">
+    <span class="contador-emoji">🧉</span>
+    <span class="contador-numero" id="cntSi">0</span>
+    <div class="contador-label">Lo traje</div>
+    <div class="porcentaje" id="pctSi">0%</div>
+  </div>
+  <div class="contador-card card-no">
+    <span class="contador-emoji">😔</span>
+    <span class="contador-numero" id="cntNo">0</span>
+    <div class="contador-label">No lo traje</div>
+    <div class="porcentaje" id="pctNo">0%</div>
+  </div>
+</div>
+
+<!-- GRAFICO -->
+<div class="grafico-card">
+  <div class="grafico-titulo">📊 Resumen visual</div>
+  <div class="pie-wrapper">
+    <div class="pie-svg-container">
+      <svg viewBox="0 0 140 140" width="140" height="140">
+        <circle cx="70" cy="70" r="55" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="22"/>
+        <circle cx="70" cy="70" r="55" fill="none" stroke="#e74c3c" stroke-width="22"
+          id="pieCircleNo" stroke-dasharray="0 345.4" stroke-linecap="round"
+          style="transition: stroke-dasharray 0.7s ease"/>
+        <circle cx="70" cy="70" r="55" fill="none" stroke="#4a7c2f" stroke-width="22"
+          id="pieCircleSi" stroke-dasharray="0 345.4" stroke-linecap="round"
+          style="transition: stroke-dasharray 0.7s ease; stroke-dashoffset: 0"/>
+      </svg>
+      <div class="pie-center-text">
+        <span class="pie-total" id="pieTotalNum">0</span>
+        <span class="pie-total-label">días</span>
+      </div>
+    </div>
+
+    <div class="leyenda">
+      <div class="leyenda-item">
+        <div class="leyenda-dot" style="background: #4a7c2f;"></div>
+        <div class="leyenda-info">
+          <span class="leyenda-nombre">🧉 Con mate</span>
+          <span class="leyenda-val" id="leyendaSi">0 días (0%)</span>
+        </div>
+      </div>
+      <div class="leyenda-item">
+        <div class="leyenda-dot" style="background: #e74c3c;"></div>
+        <div class="leyenda-info">
+          <span class="leyenda-nombre">😔 Sin mate</span>
+          <span class="leyenda-val" id="leyendaNo">0 días (0%)</span>
+        </div>
+      </div>
+      <div class="leyenda-item" id="leyendaRachaContainer">
+        <div class="leyenda-dot" style="background: #f39c12;"></div>
+        <div class="leyenda-info">
+          <span class="leyenda-nombre">🔥 Racha actual</span>
+          <span class="leyenda-val" id="leyendaRacha">—</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORIAL -->
+<div class="historial-card">
+  <div class="historial-header">
+    <div class="historial-titulo">📋 Historial</div>
+    <button class="btn-limpiar" onclick="confirmarLimpiar()">Limpiar todo</button>
+  </div>
+  <div class="historial-lista" id="historialLista">
+    <div class="empty-state">
+      <span class="es-icon">🧉</span>
+      Aún no hay registros. ¡Empezá hoy!
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>⚠️ Limpiar todo</h3>
+    <p>Se borrarán todos los registros. Esta acción no se puede deshacer.</p>
+    <div class="modal-btns">
+      <button class="modal-btn modal-btn-cancel" onclick="cerrarModal()">Cancelar</button>
+      <button class="modal-btn modal-btn-confirm" onclick="limpiarTodo()">Borrar todo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ─── STORAGE ───────────────────────────────────────────────
+  const STORAGE_KEY = 'mate_tracker_v1';
+
+  function getData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : { registros: {} };
+    } catch { return { registros: {} }; }
+  }
+
+  function saveData(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  // ─── FECHAS ────────────────────────────────────────────────
+  function hoyKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function formatFecha(key) {
+    const [y, m, d] = key.split('-');
+    const dias = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+    const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    const fecha = new Date(parseInt(y), parseInt(m)-1, parseInt(d));
+    return `${dias[fecha.getDay()]} ${parseInt(d)} ${meses[parseInt(m)-1]} ${y}`;
+  }
+
+  function formatFechaLarga() {
+    const d = new Date();
+    const dias = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+    const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    return `${dias[d.getDay()]} ${d.getDate()} de ${meses[d.getMonth()]}`;
+  }
+
+  // ─── REGISTRAR ─────────────────────────────────────────────
+  function registrar(trajo) {
+    const data = getData();
+    const key = hoyKey();
+    data.registros[key] = trajo;
+    saveData(data);
+    animarContador(trajo);
+    mostrarToast(trajo ? '🧉 ¡Buenísimo! Mate registrado' : '😔 Anotado, mañana no te olvidés', !trajo);
+    render();
+  }
+
+  // ─── RENDER PRINCIPAL ──────────────────────────────────────
+  function render() {
+    const data = getData();
+    const registros = data.registros;
+    const hoy = hoyKey();
+
+    // Fecha
+    document.getElementById('fechaBadge').textContent = formatFechaLarga();
+
+    // Contadores
+    let si = 0, no = 0;
+    Object.values(registros).forEach(v => v ? si++ : no++);
+    const total = si + no;
+
+    document.getElementById('cntSi').textContent = si;
+    document.getElementById('cntNo').textContent = no;
+
+    const pSi = total > 0 ? Math.round(si/total*100) : 0;
+    const pNo = total > 0 ? Math.round(no/total*100) : 0;
+    document.getElementById('pctSi').textContent = total > 0 ? `${pSi}% del total` : '—';
+    document.getElementById('pctNo').textContent = total > 0 ? `${pNo}% del total` : '—';
+
+    // Gráfico de torta (donut)
+    const circunferencia = 2 * Math.PI * 55; // ≈ 345.4
+    const C = circunferencia;
+
+    if (total === 0) {
+      document.getElementById('pieCircleSi').style.strokeDasharray = `0 ${C}`;
+      document.getElementById('pieCircleNo').style.strokeDasharray = `0 ${C}`;
+    } else {
+      const arcSi = (si / total) * C;
+      const arcNo = (no / total) * C;
+      // Verde primero (si), luego rojo (no) offset por arco verde
+      document.getElementById('pieCircleSi').style.strokeDasharray = `${arcSi} ${C - arcSi}`;
+      document.getElementById('pieCircleSi').style.strokeDashoffset = '0';
+      document.getElementById('pieCircleNo').style.strokeDasharray = `${arcNo} ${C - arcNo}`;
+      document.getElementById('pieCircleNo').style.strokeDashoffset = `${-arcSi}`;
+    }
+
+    document.getElementById('pieTotalNum').textContent = total;
+    document.getElementById('leyendaSi').textContent = `${si} días (${pSi}%)`;
+    document.getElementById('leyendaNo').textContent = `${no} días (${pNo}%)`;
+
+    // Racha actual
+    const racha = calcularRacha(registros);
+    if (racha.dias > 0) {
+      document.getElementById('leyendaRacha').textContent = 
+        `${racha.dias} día${racha.dias > 1 ? 's' : ''} ${racha.tipo ? 'con mate 🧉' : 'sin mate 😔'}`;
+    } else {
+      document.getElementById('leyendaRacha').textContent = '—';
+    }
+
+    // Estado hoy
+    const yaHoy = registros[hoy] !== undefined;
+    document.getElementById('botonesAccion').style.display = yaHoy ? 'none' : 'grid';
+    document.getElementById('yaRegistrado').style.display = yaHoy ? 'flex' : 'none';
+
+    if (yaHoy) {
+      document.getElementById('estadoHoy').textContent = 
+        registros[hoy] ? '🧉 Trajiste el mate' : '😔 No trajiste el mate';
+    }
+
+    // Historial (más reciente primero)
+    const lista = document.getElementById('historialLista');
+    const keys = Object.keys(registros).sort().reverse();
+
+    if (keys.length === 0) {
+      lista.innerHTML = `<div class="empty-state"><span class="es-icon">🧉</span>Aún no hay registros. ¡Empezá hoy!</div>`;
+      return;
+    }
+
+    lista.innerHTML = keys.map(k => `
+      <div class="historial-item ${registros[k] ? 'trajo' : 'no-trajo'}">
+        <span class="item-fecha">${formatFecha(k)}${k === hoy ? ' <b style="color:var(--amarillo)">HOY</b>' : ''}</span>
+        <span class="item-estado">${registros[k] ? '🧉 Sí' : '😔 No'}</span>
+      </div>
+    `).join('');
+  }
+
+  function calcularRacha(registros) {
+    const keys = Object.keys(registros).sort().reverse();
+    if (keys.length === 0) return { dias: 0, tipo: null };
+    const primero = registros[keys[0]];
+    let count = 1;
+    for (let i = 1; i < keys.length; i++) {
+      if (registros[keys[i]] === primero) count++;
+      else break;
+    }
+    return { dias: count, tipo: primero };
+  }
+
+  function animarContador(trajo) {
+    const el = document.getElementById(trajo ? 'cntSi' : 'cntNo');
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  }
+
+  // ─── TOAST ─────────────────────────────────────────────────
+  let toastTimer;
+  function mostrarToast(msg, rojo = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (rojo ? ' rojo' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = 'toast'; }, 3000);
+  }
+
+  // ─── MODAL ─────────────────────────────────────────────────
+  function confirmarLimpiar() {
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+
+  function cerrarModal() {
+    document.getElementById('modalOverlay').classList.remove('show');
+  }
+
+  function limpiarTodo() {
+    saveData({ registros: {} });
+    cerrarModal();
+    mostrarToast('🗑️ Historial borrado', true);
+    render();
+  }
+
+  // Cerrar modal al clickear overlay
+  document.getElementById('modalOverlay').addEventListener('click', function(e) {
+    if (e.target === this) cerrarModal();
+  });
+
+  // ─── SEED DATA (10 días de ejemplo, sin contar hoy) ────────
+  (function seedDemoData() {
+    const data = getData();
+    // Solo insertar si no hay ningún registro todavía
+    if (Object.keys(data.registros).length > 0) return;
+
+    // true = trajo, false = no trajo
+    // Patrón: 4 sí y 6 no distribuidos en los últimos 10 días
+    const patron = [false, true, false, false, true, false, true, false, false, true];
+    // patron[0] = ayer, patron[1] = anteayer, etc.
+
+    for (let i = 1; i <= 10; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      data.registros[key] = patron[i - 1];
+    }
+    saveData(data);
+  })();
+
+  // ─── INIT ──────────────────────────────────────────────────
+  render();
+</script>
+</body>
+</html>
